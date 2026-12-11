@@ -1,0 +1,38 @@
+{
+  "notes": [
+    {
+      "id": "1",
+      "title": "First Note ESHKERE",
+      "content": "This is the content of the first note.",
+      "createdAt": "2026-12-08T17:51:08.477Z",
+      "hidden": false,
+      "tags": [
+        "tag1",
+        "tag2"
+      ]
+    },
+    {
+      "id": "2",
+      "title": "Second Note",
+      "content": "This is the content of the second note.",
+      "createdAt": "2026-12-09T17:51:08.477Z",
+      "hidden": false,
+      "tags": [
+        "tag2",
+        "tag3"
+      ]
+    },
+    {
+      "id": "3",
+      "title": "Third Note",
+      "content": "This is the content of the third note.",
+      "createdAt": "2026-12-10T17:51:08.477Z",
+      "hidden": true,
+      "tags": [
+        "tag3",
+        "tag4"
+      ]
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}
