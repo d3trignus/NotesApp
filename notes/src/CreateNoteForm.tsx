@@ -1,92 +1,85 @@
-import { useState } from "react";
 import type { Note } from "./types";
 import styles from "./CreateNoteForm.module.css";
+import { useForm, type SubmitHandler } from "react-hook-form";
 
 interface Props {
-  onSubmit: (note: Note) => void;
+  onSubmit: (note: Omit<Note, "id">) => void;
 }
 
+type CreateNoteFormValues = {
+  title: string;
+  content: string;
+  hidden: boolean;
+  tags: string;
+};
+
 export default function CreateNoteForm({ onSubmit }: Props) {
-  const [title, setTitle] = useState("");
-  const [titleError, setTitleError] = useState("");
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors, isValid },
+  } = useForm<CreateNoteFormValues>({
+    mode: "onChange",
+  });
 
-  const [content, setContent] = useState("");
+  const handleFormSubmit: SubmitHandler<CreateNoteFormValues> = (data) => {
+    console.log(data);
 
-  const [hidden, setHidden] = useState(false);
-
-  const [tags, setTags] = useState<string>("");
-  const [tagsError, setTagsError] = useState("");
-
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
-    const currentTitle = title.trim();
-    if (currentTitle.length == 0) {
-      setTitleError("Title cannot be empty");
-      return;
-    }
-
-    const currentTags = tags
-      .split(",")
-      .map((tag) => tag.trim())
-      .filter((tag) => !!tag);
-    if (currentTags.length > 5) {
-      setTagsError("You can only add up to 5 tags");
-      return;
-    }
-
-    const note: Note = {
-      id: Date.now().toString(),
-      title,
-      content,
+    const note: Omit<Note, "id"> = {
+      title: data.title.trim(),
+      content: data.content.trim(),
       createdAt: new Date(),
-      hidden: hidden,
-      tags: currentTags,
+      hidden: data.hidden,
+      tags: data.tags
+        .split(",")
+        .map((tag) => tag.trim())
+        .filter((tag) => !!tag),
     };
 
     onSubmit(note);
-
-    setTitle("");
-    setContent("");
-    setHidden(hidden);
-    setTags("");
-    setHidden(false);
-
-    setTitleError("");
-    setTagsError("");
+    reset();
   };
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit}>
+    <form className={styles.form} onSubmit={handleSubmit(handleFormSubmit)}>
       <div className={styles.field}>
         <input
           className={styles.input}
           type="text"
           placeholder="Title"
-          name="title"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
+          {...register("title", {
+            validate: (value) => {
+              return value.trim().length > 0 || "Title is required";
+            },
+          })}
         />
-        {titleError && <p className={styles.error}>{titleError}</p>}
+        {errors.title && <p className={styles.error}>{errors.title.message}</p>}
       </div>
       <div className={styles.field}>
         <input
           className={styles.input}
           type="text"
           placeholder="Tags (comma separated)"
-          name="tags"
-          value={tags}
-          onChange={(e) => setTags(e.target.value)}
+          {...register("tags", {
+            validate: (value) => {
+              return (
+                value
+                  .split(",")
+                  .map((tag) => tag.trim())
+                  .filter((tag) => !!tag).length <= 5 ||
+                "You can only add up to 5 tags"
+              );
+            },
+          })}
         />
-        {tagsError && <p className={styles.error}>{tagsError}</p>}
+        {errors.tags && <p className={styles.error}>{errors.tags.message}</p>}
       </div>
       <div className={styles.field}>
         <textarea
           className={styles.textarea}
           placeholder="Content"
-          name="content"
-          value={content}
-          onChange={(e) => setContent(e.target.value)}
+          {...register("content")}
         />
       </div>
       <div className={styles.footer}>
@@ -94,13 +87,11 @@ export default function CreateNoteForm({ onSubmit }: Props) {
           <input
             className={styles.checkbox}
             type="checkbox"
-            name="hidden"
-            checked={hidden}
-            onChange={(e) => setHidden(e.target.checked)}
+            {...register("hidden")}
           />
           Hidden
         </label>
-        <button className={styles.submitBtn} type="submit">
+        <button className={styles.submitBtn} type="submit" disabled={!isValid}>
           Add Note
         </button>
       </div>
