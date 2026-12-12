@@ -6,19 +6,6 @@ import { mapNoteFromDTO } from "./utils";
 import styles from "./App.module.css";
 import NoteFilterForm from "./NoteFilterForm";
 
-function normalizeTags(tags: unknown): string[] {
-  if (Array.isArray(tags)) {
-    return tags.map((tag) => String(tag).trim()).filter(Boolean);
-  }
-  if (typeof tags === "string") {
-    return tags
-      .split(",")
-      .map((tag) => tag.trim())
-      .filter(Boolean);
-  }
-  return [];
-}
-
 function App() {
   const [notes, setNotes] = useState<Note[]>([]);
   const [allTags, setAllTags] = useState<string[]>([]);
@@ -43,18 +30,11 @@ function App() {
 
     fetch(`http://localhost:3000/notes${query}`)
       .then((response) => {
-        if (!response.ok) {
-          throw new Error(`HTTP error: ${response.status}`);
-        }
         return response.json();
       })
       .then((data: NoteDTO[]) => {
         const mappedNotes = data.map((dto) => {
-          const note = mapNoteFromDTO(dto);
-          return {
-            ...note,
-            tags: normalizeTags(note.tags),
-          };
+          return mapNoteFromDTO(dto);
         });
 
         setNotes(mappedNotes);
@@ -65,16 +45,13 @@ function App() {
           ]);
           return Array.from(merged).sort((a, b) => a.localeCompare(b));
         });
-      })
-      .catch((err) => {
-        console.error("Failed to fetch notes:", err);
       });
   }, [filters]);
 
   const handleSubmit = (note: Omit<Note, "id">) => {
     const payload = {
       ...note,
-      tags: normalizeTags(note.tags),
+      tags: note.tags.map((tag) => tag.trim()).filter((tag) => !!tag),
     };
 
     fetch("http://localhost:3000/notes", {
@@ -85,42 +62,26 @@ function App() {
       body: JSON.stringify(payload),
     })
       .then((response) => {
-        if (!response.ok) {
-          throw new Error(`HTTP error: ${response.status}`);
-        }
         return response.json();
       })
       .then((createdNote: NoteDTO) => {
-        const mappedBase = mapNoteFromDTO(createdNote);
-        const mapped: Note = {
-          ...mappedBase,
-          tags: normalizeTags(mappedBase.tags),
-        };
+        const mapped = mapNoteFromDTO(createdNote);
+
         setNotes((prev) => [...prev, mapped]);
         setAllTags((prev) =>
           Array.from(new Set([...prev, ...mapped.tags])).sort((a, b) =>
             a.localeCompare(b),
           ),
         );
-      })
-      .catch((err) => {
-        console.error("Failed to create note:", err);
       });
   };
 
   const handleDelete = (id: string) => {
     fetch(`http://localhost:3000/notes/${id}`, {
       method: "DELETE",
-    })
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error(`HTTP error: ${response.status}`);
-        }
-        setNotes((prev) => prev.filter((note) => note.id !== id));
-      })
-      .catch((err) => {
-        console.error("Failed to delete note:", err);
-      });
+    }).then(() => {
+      setNotes((prev) => prev.filter((note) => note.id !== id));
+    });
   };
 
   const visibleNotes = notes
@@ -147,11 +108,16 @@ function App() {
           createdAtSort={createdAtSort}
           onCreatedAtSortChange={setCreatedAtSort}
         />
-        <ul className={styles.list}>
-          {visibleNotes.map((note) => (
-            <NoteCard key={note.id} note={note} onDelete={handleDelete} />
-          ))}
-        </ul>
+
+        {visibleNotes.length === 0 ? (
+          <p className={styles.noNotes}>No notes found</p>
+        ) : (
+          <ul className={styles.list}>
+            {visibleNotes.map((note) => (
+              <NoteCard key={note.id} note={note} onDelete={handleDelete} />
+            ))}
+          </ul>
+        )}
       </div>
     </div>
   );

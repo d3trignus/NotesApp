@@ -38,10 +38,9 @@ export default function NoteFilterForm({
   };
 
   const handleTitleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const rawValue = e.target.value;
-    setSearchTitle(rawValue);
+    setSearchTitle(e.target.value);
     onFilterChange("searchTitle", (params) => {
-      const value = rawValue.trim();
+      const value = e.target.value.trim();
       if (value) {
         params.set("title:contains", value);
       } else {
@@ -53,10 +52,9 @@ export default function NoteFilterForm({
   const handleContentSearchChange = (
     e: React.ChangeEvent<HTMLInputElement>,
   ) => {
-    const rawValue = e.target.value;
-    setSearchContent(rawValue);
+    setSearchContent(e.target.value);
     onFilterChange("searchContent", (params) => {
-      const value = rawValue.trim();
+      const value = e.target.value.trim();
       if (value) {
         params.set("content:contains", value);
       } else {
@@ -66,10 +64,9 @@ export default function NoteFilterForm({
   };
 
   const handleShowHiddenChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const checked = e.target.checked;
-    setShowHidden(checked);
+    setShowHidden(e.target.checked);
     onFilterChange("showHidden", (params) => {
-      if (!checked) {
+      if (!e.target.checked) {
         params.set("hidden", "false");
       } else {
         params.delete("hidden");
