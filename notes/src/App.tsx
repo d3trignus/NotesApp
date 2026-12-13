@@ -7,33 +7,38 @@ import Layout from "./pages/Layout"
 import RegisterPage from "./pages/RegisterPage"
 import CreateNotePage from "./pages/CreateNotePage"
 import NotFoundPage from "./pages/NotFoundPage"
+import ErrorPage from "./pages/ErrorPage"
+
 const router = createBrowserRouter([
   {
-    path: "/",
-    element: (
-      <div>
-        <div>Home Page</div>
-        <Link to="/login">Login</Link>
-      </div>
-    ),
-  },
-  { path: "/login", element: <LoginPage /> },
-  { path: "/register", element: <RegisterPage /> },
-  {
-    element: <Layout />,
+    errorElement: <ErrorPage />,
     children: [
       {
-        path: "/notes",
-        element: <NotesPage />,
+        path: "/",
+        element: (
+          <div>
+            <div>Home Page</div>
+            <Link to="/login">Login</Link>
+          </div>
+        ),
       },
+      { path: "/login", element: <LoginPage /> },
+      { path: "/register", element: <RegisterPage /> },
       {
-        path: "/notes/new",
-        element: <CreateNotePage />,
+        element: <Layout />,
+        children: [
+          { path: "/notes", element: <NotesPage /> },
+          {
+            path: "/notes/new",
+            element: <CreateNotePage />,
+          },
+        ],
       },
+      { path: "*", element: <NotFoundPage /> },
     ],
   },
-  { path: "*", element: <NotFoundPage /> },
 ])
+
 export default function App() {
   return (
     <AuthProvider>
