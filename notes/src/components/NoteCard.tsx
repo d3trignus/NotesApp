@@ -22,16 +22,37 @@ export default function NoteCard({
       }`}
     >
       <div className="flex items-start justify-between gap-3">
-        <h2 className="m-0 text-[1.1rem] font-[650] leading-[1.35] text-[#101828]">
+        <h2 className="m-0 text-[1.1rem] font-[650] leading-[1.35] text-[#101828] line-clamp-1">
           {note.title}
         </h2>
 
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-1 shrink-0">
           {note.hidden && (
-            <span className="py-0.75 px-2.25 text-xs font-semibold rounded-full bg-amber-100 text-amber-800">
+            <span className="mr-1 py-0.75 px-2.25 text-xs font-semibold rounded-full bg-amber-100 text-amber-800">
               Hidden
             </span>
           )}
+
+          <Link
+            to={`/notes/${note.id}/edit`}
+            aria-label="Edit note"
+            title="Edit note"
+            onClick={(e) => e.stopPropagation()}
+            className="w-7 h-7 flex items-center justify-center text-slate-400 bg-transparent rounded-lg no-underline transition-colors duration-150 hover:text-blue-600 hover:bg-blue-50 active:scale-95"
+          >
+            <svg
+              className="w-4 h-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+              <path d="m15 5 4 4" />
+            </svg>
+          </Link>
 
           <button
             type="button"
@@ -70,16 +91,6 @@ export default function NoteCard({
           ))}
         </div>
       )}
-
-      <div className="flex items-center justify-end mt-1">
-        <Link
-          to={`/notes/${note.id}/edit`}
-          onClick={(e) => e.stopPropagation()}
-          className="py-1.5 px-3 font-[inherit] text-[0.82rem] font-semibold text-[#1d4ed8] bg-[#eff6ff] border border-[#bfdbfe] rounded-lg no-underline transition-[background-color,border-color,color,transform] duration-150 ease-in-out hover:bg-[#dbeafe] hover:border-[#93c5fd] active:scale-[0.98]"
-        >
-          Edit
-        </Link>
-      </div>
     </li>
   )
 }
