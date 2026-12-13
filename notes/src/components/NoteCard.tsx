@@ -1,4 +1,5 @@
 import type { Note } from "../types"
+import { Link } from "react-router"
 
 interface Props {
   note: Note
@@ -48,6 +49,13 @@ export default function NoteCard({
       )}
 
       <div className="flex items-center justify-end gap-2 mt-1">
+        <Link
+          to={`/notes/${note.id}/edit`}
+          className="py-1.5 px-3 font-[inherit] text-[0.82rem] font-semibold text-[#1d4ed8] bg-[#eff6ff] border border-[#bfdbfe] rounded-lg no-underline transition-[background-color,border-color,color,transform] duration-150 ease-in-out hover:bg-[#dbeafe] hover:border-[#93c5fd] active:scale-[0.98]"
+        >
+          Edit
+        </Link>
+
         <button
           type="button"
           className="py-1.5 px-3 font-[inherit] text-[0.82rem] font-semibold text-[#b42318] bg-[#fef3f2] border border-[#fecdca] rounded-lg cursor-pointer transition-[background-color,border-color,color,transform] duration-150 ease-in-out hover:bg-[#fee4e2] hover:border-[#fda29b] hover:text-[#912018] active:scale-[0.98] focus-visible:outline-none focus-visible:shadow-[0_0_0_3px_rgba(217,45,32,0.18)]"

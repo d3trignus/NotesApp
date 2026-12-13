@@ -37,10 +37,14 @@ export default function CreateNotePage() {
       content: data.content.trim(),
       createdAt: new Date(),
       hidden: data.hidden,
-      tags: data.tags
-        .split(",")
-        .map((tag) => tag.trim())
-        .filter((tag) => !!tag),
+      tags: Array.from(
+        new Set(
+          data.tags
+            .split(",")
+            .map((tag) => tag.trim())
+            .filter((tag) => !!tag)
+        )
+      ),
       authorId: user!.id,
     }
 
