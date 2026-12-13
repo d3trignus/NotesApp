@@ -19,14 +19,11 @@ export default function RegisterPage() {
   const {
     register,
     handleSubmit,
-    watch,
     setError,
     formState: { errors, isValid },
   } = useForm<RegisterFormValues>({
     mode: "onChange",
   })
-
-  const currentPassword: string = watch("password")
 
   const handleRegister: SubmitHandler<
     RegisterFormValues
@@ -146,9 +143,9 @@ export default function RegisterPage() {
               type="password"
               placeholder="Confirm password"
               {...register("confirmPassword", {
-                validate: (value) => {
+                validate: (value, formValues) => {
                   return (
-                    value.trim() === currentPassword ||
+                    value.trim() === formValues.password ||
                     "Passwords don't match"
                   )
                 },
