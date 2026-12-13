@@ -39,19 +39,6 @@
       "authorId": "xx1"
     },
     {
-      "title": "Third note",
-      "content": "Third note content",
-      "createdAt": "2026-12-13T11:20:17.364Z",
-      "hidden": false,
-      "tags": [
-        "3",
-        "4",
-        "5"
-      ],
-      "id": "6Iqdfta1_J0",
-      "authorId": "xx1"
-    },
-    {
       "title": "1",
       "content": "1",
       "createdAt": "2026-12-13T11:21:13.063Z",
