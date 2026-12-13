@@ -15,7 +15,11 @@ export default function NoteCard({
   return (
     <li
       onClick={() => navigate(`/notes/${note.id}`)}
-      className="m-0 list-none flex flex-col gap-2.5 py-4.5 px-5 bg-white border border-[#e4e7ec] rounded-[14px] shadow-[0_2px_8px_rgba(16,24,40,0.04)] cursor-pointer transition-[transform,box-shadow,border-color] duration-150 ease-in-out hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-[0_8px_20px_rgba(16,24,40,0.07)]"
+      className={`m-0 list-none flex flex-col gap-2.5 py-4.5 px-5 border rounded-[14px] shadow-[0_2px_8px_rgba(16,24,40,0.04)] cursor-pointer transition-[transform,box-shadow,border-color,opacity] duration-150 ease-in-out hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(16,24,40,0.07)] ${
+        note.hidden
+          ? "bg-slate-50/80 border-dashed border-slate-300 opacity-80 hover:opacity-100"
+          : "bg-white border-[#e4e7ec] hover:border-slate-300"
+      }`}
     >
       <div className="flex items-start justify-between gap-3">
         <h2 className="m-0 text-[1.1rem] font-[650] leading-[1.35] text-[#101828]">
@@ -23,15 +27,11 @@ export default function NoteCard({
         </h2>
 
         <div className="flex items-center gap-1.5 shrink-0">
-          <span
-            className={`py-0.75 px-2.25 text-xs font-semibold rounded-full ${
-              note.hidden
-                ? "bg-amber-100 text-amber-800"
-                : "bg-[#f2f4f7] text-[#475467]"
-            }`}
-          >
-            {note.hidden ? "Hidden" : "Visible"}
-          </span>
+          {note.hidden && (
+            <span className="py-0.75 px-2.25 text-xs font-semibold rounded-full bg-amber-100 text-amber-800">
+              Hidden
+            </span>
+          )}
 
           <button
             type="button"
