@@ -4,10 +4,7 @@ import {
   type SubmitHandler,
 } from "react-hook-form"
 import { useAuthContext } from "../hooks/useAuthContext"
-
-interface Props {
-  onSubmit: (note: Omit<Note, "id">) => void
-}
+import { useNavigate } from "react-router"
 
 type CreateNoteFormValues = {
   title: string
@@ -19,9 +16,7 @@ type CreateNoteFormValues = {
 const inputBaseClass =
   "w-full box-border px-3 py-2.5 font-[inherit] text-[0.95rem] text-[#101828] bg-[#f9fafb] border border-[#d0d5dd] rounded-[10px] outline-none transition-[border-color,box-shadow,background-color] duration-150 ease-in-out focus:bg-white focus:border-[#2563eb] focus:shadow-[0_0_0_3px_rgba(37,99,235,0.14)]"
 
-export default function CreateNoteForm({
-  onSubmit,
-}: Props) {
+export default function CreateNotePage() {
   const { user } = useAuthContext()
   const {
     register,
@@ -32,10 +27,12 @@ export default function CreateNoteForm({
     mode: "onChange",
   })
 
+  const navigate = useNavigate()
+
   const handleFormSubmit: SubmitHandler<
     CreateNoteFormValues
-  > = (data) => {
-    const note: Omit<Note, "id"> = {
+  > = async (data) => {
+    const newNote: Omit<Note, "id"> = {
       title: data.title.trim(),
       content: data.content.trim(),
       createdAt: new Date(),
@@ -47,8 +44,27 @@ export default function CreateNoteForm({
       authorId: user!.id,
     }
 
-    onSubmit(note)
-    reset()
+    try {
+      const response = await fetch(
+        "http://localhost:3000/notes",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(newNote),
+        }
+      )
+
+      if (!response.ok) {
+        throw new Error(`HTTP error: ${response.status}`)
+      }
+
+      reset()
+      navigate("/notes")
+    } catch (error) {
+      console.error("Failed to create note:", error)
+    }
   }
 
   return (

@@ -119,6 +119,48 @@
       ],
       "authorId": "rcnI4GNnmd4",
       "id": "cqlIDkm0oBg"
+    },
+    {
+      "title": "testnewnote",
+      "content": "ehskree",
+      "createdAt": "2026-12-13T16:56:42.433Z",
+      "hidden": false,
+      "tags": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "authorId": "xx1",
+      "id": "BIuBhIa9Pns"
+    },
+    {
+      "title": "testnewtag",
+      "content": "testnewtag",
+      "createdAt": "2026-12-13T16:57:54.789Z",
+      "hidden": true,
+      "tags": [
+        "1",
+        "6",
+        "7",
+        "8"
+      ],
+      "authorId": "xx1",
+      "id": "qKbTOG8HJhM"
+    },
+    {
+      "title": "gtesttest",
+      "content": "123123132",
+      "createdAt": "2026-12-13T16:59:17.013Z",
+      "hidden": false,
+      "tags": [
+        "1",
+        "4",
+        "2",
+        "1"
+      ],
+      "authorId": "xx1",
+      "id": "O0nM8N3-m0U"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"

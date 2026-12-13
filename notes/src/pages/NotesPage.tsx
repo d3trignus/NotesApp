@@ -1,4 +1,3 @@
-import CreateNoteForm from "../components/CreateNoteForm"
 import NoteCard from "../components/NoteCard"
 import type {
   Note,
@@ -10,6 +9,7 @@ import { useEffect, useState } from "react"
 import { mapNoteFromDTO } from "../utils"
 import NoteFilterForm from "../components/NoteFilterForm"
 import { useAuthContext } from "../hooks/useAuthContext"
+import { Link } from "react-router"
 
 export default function NotesPage() {
   const { user } = useAuthContext()
@@ -64,36 +64,6 @@ export default function NotesPage() {
     fetchNotes()
   }, [filters])
 
-  const handleSubmit = (note: Omit<Note, "id">) => {
-    const payload = {
-      ...note,
-      tags: note.tags
-        .map((tag) => tag.trim())
-        .filter((tag) => !!tag),
-    }
-
-    fetch("http://localhost:3000/notes", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(payload),
-    })
-      .then((response) => {
-        return response.json()
-      })
-      .then((createdNote: NoteDTO) => {
-        const mapped = mapNoteFromDTO(createdNote)
-
-        setNotes((prev) => [...prev, mapped])
-        setAllTags((prev) =>
-          Array.from(
-            new Set([...prev, ...mapped.tags])
-          ).sort((a, b) => a.localeCompare(b))
-        )
-      })
-  }
-
   const handleDelete = (id: string) => {
     fetch(`http://localhost:3000/notes/${id}`, {
       method: "DELETE",
@@ -121,7 +91,13 @@ export default function NotesPage() {
   return (
     <div className="min-h-screen pt-9 px-5 pb-16 bg-linear-to-b from-slate-50 to-slate-100 font-[-apple-system,BlinkMacSystemFont,'Segoe_UI',Roboto,sans-serif]">
       <div className="max-w-190 mx-auto flex flex-col gap-7">
-        <CreateNoteForm onSubmit={handleSubmit} />
+        <Link
+          to="/notes/new"
+          className="inline-flex items-center justify-center px-4 py-2.5 text-sm font-semibold text-white bg-[#2563eb] rounded-[10px] no-underline transition-[background-color,transform] duration-150 ease-in-out hover:bg-[#1d4ed8] active:scale-[0.98]"
+        >
+          Create Note
+        </Link>
+
         <NoteFilterForm
           availableTags={allTags}
           selectedTags={selectedTags}
