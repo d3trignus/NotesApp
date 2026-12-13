@@ -1,6 +1,6 @@
 import { useForm } from "react-hook-form"
 import { Link, useNavigate } from "react-router"
-import { useAuthContext } from "../hooks/useAuthContext"
+import { useAuthContext } from "../../hooks/useAuthContext"
 
 type LoginFormValues = {
   email: string

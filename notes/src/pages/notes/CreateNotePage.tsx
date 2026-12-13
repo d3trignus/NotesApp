@@ -1,9 +1,9 @@
-import type { Note } from "../types"
+import type { Note } from "../../types"
 import {
   useForm,
   type SubmitHandler,
 } from "react-hook-form"
-import { useAuthContext } from "../hooks/useAuthContext"
+import { useAuthContext } from "../../hooks/useAuthContext"
 import { useNavigate } from "react-router"
 
 type CreateNoteFormValues = {

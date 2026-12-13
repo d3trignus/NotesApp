@@ -3,8 +3,8 @@ import {
   type SubmitHandler,
 } from "react-hook-form"
 import { Link, useNavigate } from "react-router"
-import { useAuthContext } from "../hooks/useAuthContext"
-import type { User } from "../types"
+import { useAuthContext } from "../../hooks/useAuthContext"
+import type { User } from "../../types"
 
 type RegisterFormValues = {
   email: string

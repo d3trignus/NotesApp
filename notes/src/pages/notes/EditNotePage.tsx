@@ -7,7 +7,7 @@ import {
   useNavigate,
   useOutletContext,
 } from "react-router"
-import type { Note } from "../types"
+import type { Note } from "../../types"
 
 type EditNoteFormValues = {
   title: string

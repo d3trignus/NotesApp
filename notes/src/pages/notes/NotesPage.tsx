@@ -1,14 +1,14 @@
-import NoteCard from "../components/NoteCard"
+import NoteCard from "../../components/NoteCard"
 import type {
   Note,
   NoteDTO,
   NoteFilters,
   CreatedAtSort,
-} from "../types"
+} from "../../types"
 import { useEffect, useState } from "react"
-import { mapNoteFromDTO } from "../utils"
-import NoteFilterForm from "../components/NoteFilterForm"
-import { useAuthContext } from "../hooks/useAuthContext"
+import { mapNoteFromDTO } from "../../utils"
+import NoteFilterForm from "../../components/NoteFilterForm"
+import { useAuthContext } from "../../hooks/useAuthContext"
 import { Link } from "react-router"
 
 export default function NotesPage() {
