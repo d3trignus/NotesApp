@@ -23,29 +23,28 @@ function App() {
   };
 
   useEffect(() => {
-    const params = new URLSearchParams();
-    Object.values(filters).forEach((fn) => fn(params));
+    const fetchNotes = async () => {
+      const params = new URLSearchParams();
+      Object.values(filters).forEach((fn) => fn(params));
 
-    const query = params.toString() ? `?${params.toString()}` : "";
+      const query = params.toString() ? `?${params.toString()}` : "";
 
-    fetch(`http://localhost:3000/notes${query}`)
-      .then((response) => {
-        return response.json();
-      })
-      .then((data: NoteDTO[]) => {
-        const mappedNotes = data.map((dto) => {
-          return mapNoteFromDTO(dto);
-        });
+      const response = await fetch(`http://localhost:3000/notes${query}`);
 
-        setNotes(mappedNotes);
-        setAllTags((prevTags) => {
-          const merged = new Set([
-            ...prevTags,
-            ...mappedNotes.flatMap((note) => note.tags),
-          ]);
-          return Array.from(merged).sort((a, b) => a.localeCompare(b));
-        });
+      const data: NoteDTO[] = await response.json();
+      const mappedNotes = data.map(mapNoteFromDTO);
+
+      setNotes(mappedNotes);
+      setAllTags((prevTags) => {
+        const merged = new Set([
+          ...prevTags,
+          ...mappedNotes.flatMap((note) => note.tags),
+        ]);
+        return Array.from(merged).sort((a, b) => a.localeCompare(b));
       });
+    };
+
+    fetchNotes();
   }, [filters]);
 
   const handleSubmit = (note: Omit<Note, "id">) => {
