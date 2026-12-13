@@ -11,7 +11,7 @@ export default function Layout() {
   return (
     <div className="min-h-screen flex flex-col bg-slate-50">
       <header className="sticky top-0 z-10 bg-white/90 backdrop-blur-sm border-b border-[#e4e7ec]">
-        <div className="max-w-[760px] mx-auto px-5 h-14 flex items-center justify-between gap-4">
+        <div className="max-w-190 mx-auto px-5 h-14 flex items-center justify-between gap-4">
           <Link
             to="/notes"
             className="text-lg font-bold tracking-tight text-[#101828] no-underline hover:text-[#2563eb] transition-colors"
