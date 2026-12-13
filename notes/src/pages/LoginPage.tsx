@@ -1,5 +1,5 @@
 import { useForm } from "react-hook-form"
-import { useNavigate } from "react-router"
+import { Link, useNavigate } from "react-router"
 import { useAuthContext } from "../hooks/useAuthContext"
 
 type LoginFormValues = {
@@ -24,6 +24,7 @@ export default function LoginPage() {
     const params = new URLSearchParams()
     params.set("email", data.email.trim())
     params.set("password", data.password)
+    console.log(data)
 
     try {
       const response = await fetch(
@@ -56,27 +57,22 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center px-4 py-6 bg-slate-50">
-      <div className="w-full max-w-100">
+      <div className="w-full max-w-md flex flex-col gap-4">
         <form
           className="flex flex-col gap-3.5 p-6 bg-white border border-slate-200 rounded-xl shadow-[0_1px_3px_rgba(15,23,42,0.06)]"
           onSubmit={handleSubmit(handleLogin)}
         >
           <h1 className="m-0 mb-1 text-xl font-semibold text-slate-900 text-center">
-            Login Page
+            Login
           </h1>
 
           <div className="flex flex-col gap-1.5">
             <input
               className="w-full box-border px-3 py-2.5 text-sm text-slate-900 bg-white border border-slate-300 rounded-lg outline-none transition-[border-color,box-shadow] duration-150 ease-in-out focus:border-blue-500 focus:ring-[3px] focus:ring-blue-500/15"
-              type="email"
+              type="text"
               placeholder="Email"
               {...register("email", {
                 required: "Email is required",
-                pattern: {
-                  value:
-                    /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
-                  message: "Invalid email address",
-                },
               })}
             />
             {errors.email && (
@@ -92,12 +88,7 @@ export default function LoginPage() {
               type="password"
               placeholder="Password"
               {...register("password", {
-                validate: (value) => {
-                  return (
-                    value.trim().length >= 4 ||
-                    "Password length required to be at least 4 symbols"
-                  )
-                },
+                required: "Password is required",
               })}
             />
             {errors.password && (
@@ -121,6 +112,16 @@ export default function LoginPage() {
             Login
           </button>
         </form>
+
+        <p className="m-0 text-sm text-slate-600 text-center">
+          Don't have an account?{" "}
+          <Link
+            to="/register"
+            className="font-medium text-blue-600 hover:text-blue-700 hover:underline transition-colors"
+          >
+            Register
+          </Link>
+        </p>
       </div>
     </div>
   )
