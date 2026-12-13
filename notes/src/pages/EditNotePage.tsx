@@ -1,11 +1,13 @@
-import type { NoteDTO } from "../types"
 import {
   useForm,
   type SubmitHandler,
 } from "react-hook-form"
-import { useAuthContext } from "../hooks/useAuthContext"
-import { useNavigate, Link, useParams } from "react-router"
-import { useState, useEffect } from "react"
+import {
+  Link,
+  useNavigate,
+  useOutletContext,
+} from "react-router"
+import type { Note } from "../types"
 
 type EditNoteFormValues = {
   title: string
@@ -18,62 +20,22 @@ const inputBaseClass =
   "w-full box-border px-3 py-2.5 font-[inherit] text-[0.95rem] text-[#101828] bg-[#f9fafb] border border-[#d0d5dd] rounded-[10px] outline-none transition-[border-color,box-shadow,background-color] duration-150 ease-in-out focus:bg-white focus:border-[#2563eb] focus:shadow-[0_0_0_3px_rgba(37,99,235,0.14)]"
 
 export default function EditNotePage() {
-  const noteId = useParams().id
-  const { user } = useAuthContext()
-  const [isLoading, setIsLoading] = useState(true)
-  const [error, setError] = useState<Error | null>(null)
+  const note = useOutletContext<Note>()
+  const navigate = useNavigate()
+
   const {
     register,
     handleSubmit,
-    reset,
     formState: { errors, isValid },
   } = useForm<EditNoteFormValues>({
     mode: "onChange",
+    defaultValues: {
+      title: note.title,
+      content: note.content,
+      hidden: note.hidden,
+      tags: note.tags.join(", "),
+    },
   })
-
-  const navigate = useNavigate()
-
-  useEffect(() => {
-    const fetchNote = async () => {
-      try {
-        const response = await fetch(
-          `http://localhost:3000/notes/${noteId}`
-        )
-        if (!response.ok) {
-          throw new Error("Note not found")
-        }
-
-        const note: NoteDTO = await response.json()
-
-        if (String(note.authorId) !== String(user?.id)) {
-          throw new Error("Note not found")
-        }
-
-        reset({
-          title: note.title,
-          content: note.content,
-          hidden: note.hidden,
-          tags: Array.isArray(note.tags)
-            ? note.tags.join(", ")
-            : "",
-        })
-      } catch (error) {
-        setError(
-          error instanceof Error
-            ? error
-            : new Error("Note not found")
-        )
-      } finally {
-        setIsLoading(false)
-      }
-    }
-
-    fetchNote()
-  }, [noteId, user?.id, reset])
-
-  if (error) {
-    throw error
-  }
 
   const handleFormSubmit: SubmitHandler<
     EditNoteFormValues
@@ -94,7 +56,7 @@ export default function EditNotePage() {
 
     try {
       const response = await fetch(
-        `http://localhost:3000/notes/${noteId}`,
+        `http://localhost:3000/notes/${note.id}`,
         {
           method: "PATCH",
           headers: {
@@ -112,16 +74,6 @@ export default function EditNotePage() {
     } catch (error) {
       console.error("Failed to update note:", error)
     }
-  }
-
-  if (isLoading) {
-    return (
-      <div className="min-h-screen pt-9 px-5 pb-16 bg-linear-to-b from-slate-50 to-slate-100">
-        <p className="text-center text-slate-600">
-          Loading note...
-        </p>
-      </div>
-    )
   }
 
   return (
@@ -159,12 +111,22 @@ export default function EditNotePage() {
               type="text"
               placeholder="Tags (comma separated)"
               {...register("tags", {
-                validate: (value) =>
-                  value
+                validate: (value) => {
+                  const parsed = value
                     .split(",")
                     .map((tag) => tag.trim())
-                    .filter((tag) => !!tag).length <= 5 ||
-                  "You can only add up to 5 tags",
+                    .filter((tag) => !!tag)
+
+                  if (parsed.length > 5) {
+                    return "You can only add up to 5 tags"
+                  }
+                  if (
+                    new Set(parsed).size !== parsed.length
+                  ) {
+                    return "Tags must be unique"
+                  }
+                  return true
+                },
               })}
             />
             {errors.tags && (

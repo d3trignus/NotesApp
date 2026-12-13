@@ -9,6 +9,8 @@ import CreateNotePage from "./pages/CreateNotePage"
 import NotFoundPage from "./pages/NotFoundPage"
 import ErrorPage from "./pages/ErrorPage"
 import EditNotePage from "./pages/EditNotePage"
+import NoteDetailsPage from "./pages/NoteDetailsPage"
+import NoteLayout from "./pages/NoteLayout"
 
 const router = createBrowserRouter([
   {
@@ -34,8 +36,12 @@ const router = createBrowserRouter([
             element: <CreateNotePage />,
           },
           {
-            path: "/notes/:id/edit",
-            element: <EditNotePage />,
+            path: "/notes/:id",
+            element: <NoteLayout />,
+            children: [
+              { index: true, element: <NoteDetailsPage /> },
+              { path: "edit", element: <EditNotePage /> },
+            ],
           },
         ],
       },
