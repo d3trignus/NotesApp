@@ -6,7 +6,7 @@ import { AuthProvider } from "./context/AuthContext"
 import Layout from "./pages/Layout"
 import RegisterPage from "./pages/RegisterPage"
 import CreateNotePage from "./pages/CreateNotePage"
-
+import NotFoundPage from "./pages/NotFoundPage"
 const router = createBrowserRouter([
   {
     path: "/",
@@ -32,6 +32,7 @@ const router = createBrowserRouter([
       },
     ],
   },
+  { path: "*", element: <NotFoundPage /> },
 ])
 export default function App() {
   return (
