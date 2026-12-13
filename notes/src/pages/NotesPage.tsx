@@ -8,7 +8,6 @@ import type {
 } from "../types"
 import { useEffect, useState } from "react"
 import { mapNoteFromDTO } from "../utils"
-import styles from "./NotesPage.module.css"
 import NoteFilterForm from "../components/NoteFilterForm"
 import { useAuthContext } from "../hooks/useAuthContext"
 
@@ -120,8 +119,8 @@ export default function NotesPage() {
     })
 
   return (
-    <div className={styles.page}>
-      <div className={styles.wrapper}>
+    <div className="min-h-screen pt-9 px-5 pb-16 bg-linear-to-b from-slate-50 to-slate-100 font-[-apple-system,BlinkMacSystemFont,'Segoe_UI',Roboto,sans-serif]">
+      <div className="max-w-190 mx-auto flex flex-col gap-7">
         <CreateNoteForm onSubmit={handleSubmit} />
         <NoteFilterForm
           availableTags={allTags}
@@ -133,9 +132,11 @@ export default function NotesPage() {
         />
 
         {visibleNotes.length === 0 ? (
-          <p className={styles.noNotes}>No notes found</p>
+          <p className="flex flex-col items-center justify-center text-center w-full box-border py-12 px-5 my-5 text-gray-500 text-base bg-gray-50 border border-dashed border-gray-300 rounded-lg">
+            No notes found
+          </p>
         ) : (
-          <ul className={styles.list}>
+          <ul className="m-0 p-0 grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
             {visibleNotes.map((note) => (
               <NoteCard
                 key={note.id}
