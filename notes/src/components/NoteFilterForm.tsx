@@ -1,17 +1,17 @@
-import { useState } from "react";
-import styles from "./NoteFilterForm.module.css";
-import type { CreatedAtSort } from "./types";
+import { useState } from "react"
+import styles from "./NoteFilterForm.module.css"
+import type { CreatedAtSort } from "../types"
 
 interface Props {
-  availableTags: string[];
-  selectedTags: string[];
-  onSelectedTagsChange: (tags: string[]) => void;
+  availableTags: string[]
+  selectedTags: string[]
+  onSelectedTagsChange: (tags: string[]) => void
   onFilterChange: (
     filter: string,
-    fn: (params: URLSearchParams) => void,
-  ) => void;
-  createdAtSort: CreatedAtSort;
-  onCreatedAtSortChange: (sort: CreatedAtSort) => void;
+    fn: (params: URLSearchParams) => void
+  ) => void
+  createdAtSort: CreatedAtSort
+  onCreatedAtSortChange: (sort: CreatedAtSort) => void
 }
 
 export default function NoteFilterForm({
@@ -22,57 +22,61 @@ export default function NoteFilterForm({
   createdAtSort,
   onCreatedAtSortChange,
 }: Props) {
-  const [searchTitle, setSearchTitle] = useState("");
-  const [searchContent, setSearchContent] = useState("");
-  const [showHidden, setShowHidden] = useState(true);
+  const [searchTitle, setSearchTitle] = useState("")
+  const [searchContent, setSearchContent] = useState("")
+  const [showHidden, setShowHidden] = useState(true)
 
   const toggleTag = (tag: string) => {
     const nextTags = selectedTags.includes(tag)
       ? selectedTags.filter((item) => item !== tag)
-      : [...selectedTags, tag];
-    onSelectedTagsChange(nextTags);
-  };
+      : [...selectedTags, tag]
+    onSelectedTagsChange(nextTags)
+  }
 
   const clearTags = () => {
-    onSelectedTagsChange([]);
-  };
+    onSelectedTagsChange([])
+  }
 
-  const handleTitleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchTitle(e.target.value);
+  const handleTitleSearchChange = (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    setSearchTitle(e.target.value)
     onFilterChange("searchTitle", (params) => {
-      const value = e.target.value.trim();
+      const value = e.target.value.trim()
       if (value) {
-        params.set("title:contains", value);
+        params.set("title:contains", value)
       } else {
-        params.delete("title:contains");
+        params.delete("title:contains")
       }
-    });
-  };
+    })
+  }
 
   const handleContentSearchChange = (
-    e: React.ChangeEvent<HTMLInputElement>,
+    e: React.ChangeEvent<HTMLInputElement>
   ) => {
-    setSearchContent(e.target.value);
+    setSearchContent(e.target.value)
     onFilterChange("searchContent", (params) => {
-      const value = e.target.value.trim();
+      const value = e.target.value.trim()
       if (value) {
-        params.set("content:contains", value);
+        params.set("content:contains", value)
       } else {
-        params.delete("content:contains");
+        params.delete("content:contains")
       }
-    });
-  };
+    })
+  }
 
-  const handleShowHiddenChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setShowHidden(e.target.checked);
+  const handleShowHiddenChange = (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    setShowHidden(e.target.checked)
     onFilterChange("showHidden", (params) => {
       if (!e.target.checked) {
-        params.set("hidden", "false");
+        params.set("hidden", "false")
       } else {
-        params.delete("hidden");
+        params.delete("hidden")
       }
-    });
-  };
+    })
+  }
 
   return (
     <div className={styles.container}>
@@ -99,7 +103,9 @@ export default function NoteFilterForm({
           className={styles.select}
           value={createdAtSort}
           onChange={(e) =>
-            onCreatedAtSortChange(e.target.value as CreatedAtSort)
+            onCreatedAtSortChange(
+              e.target.value as CreatedAtSort
+            )
           }
         >
           <option value="newest">Newest</option>
@@ -120,7 +126,7 @@ export default function NoteFilterForm({
       {availableTags.length > 0 && (
         <div className={styles.tagsFilter}>
           {availableTags.map((tag) => {
-            const active = selectedTags.includes(tag);
+            const active = selectedTags.includes(tag)
             return (
               <button
                 key={tag}
@@ -130,7 +136,7 @@ export default function NoteFilterForm({
               >
                 #{tag}
               </button>
-            );
+            )
           })}
 
           {selectedTags.length > 0 && (
@@ -145,5 +151,5 @@ export default function NoteFilterForm({
         </div>
       )}
     </div>
-  );
+  )
 }

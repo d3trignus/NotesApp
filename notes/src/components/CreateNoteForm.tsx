@@ -1,19 +1,26 @@
-import type { Note } from "./types";
-import styles from "./CreateNoteForm.module.css";
-import { useForm, type SubmitHandler } from "react-hook-form";
+import type { Note } from "../types"
+import styles from "./CreateNoteForm.module.css"
+import {
+  useForm,
+  type SubmitHandler,
+} from "react-hook-form"
+import { useAuthContext } from "../hooks/useAuthContext"
 
 interface Props {
-  onSubmit: (note: Omit<Note, "id">) => void;
+  onSubmit: (note: Omit<Note, "id">) => void
 }
 
 type CreateNoteFormValues = {
-  title: string;
-  content: string;
-  hidden: boolean;
-  tags: string;
-};
+  title: string
+  content: string
+  hidden: boolean
+  tags: string
+}
 
-export default function CreateNoteForm({ onSubmit }: Props) {
+export default function CreateNoteForm({
+  onSubmit,
+}: Props) {
+  const { user } = useAuthContext()
   const {
     register,
     handleSubmit,
@@ -21,11 +28,11 @@ export default function CreateNoteForm({ onSubmit }: Props) {
     formState: { errors, isValid },
   } = useForm<CreateNoteFormValues>({
     mode: "onChange",
-  });
+  })
 
-  const handleFormSubmit: SubmitHandler<CreateNoteFormValues> = (data) => {
-    console.log(data);
-
+  const handleFormSubmit: SubmitHandler<
+    CreateNoteFormValues
+  > = (data) => {
     const note: Omit<Note, "id"> = {
       title: data.title.trim(),
       content: data.content.trim(),
@@ -35,14 +42,18 @@ export default function CreateNoteForm({ onSubmit }: Props) {
         .split(",")
         .map((tag) => tag.trim())
         .filter((tag) => !!tag),
-    };
+      authorId: user!.id,
+    }
 
-    onSubmit(note);
-    reset();
-  };
+    onSubmit(note)
+    reset()
+  }
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit(handleFormSubmit)}>
+    <form
+      className={styles.form}
+      onSubmit={handleSubmit(handleFormSubmit)}
+    >
       <div className={styles.field}>
         <input
           className={styles.input}
@@ -50,11 +61,18 @@ export default function CreateNoteForm({ onSubmit }: Props) {
           placeholder="Title"
           {...register("title", {
             validate: (value) => {
-              return value.trim().length > 0 || "Title is required";
+              return (
+                value.trim().length > 0 ||
+                "Title is required"
+              )
             },
           })}
         />
-        {errors.title && <p className={styles.error}>{errors.title.message}</p>}
+        {errors.title && (
+          <p className={styles.error}>
+            {errors.title.message}
+          </p>
+        )}
       </div>
       <div className={styles.field}>
         <input
@@ -69,11 +87,15 @@ export default function CreateNoteForm({ onSubmit }: Props) {
                   .map((tag) => tag.trim())
                   .filter((tag) => !!tag).length <= 5 ||
                 "You can only add up to 5 tags"
-              );
+              )
             },
           })}
         />
-        {errors.tags && <p className={styles.error}>{errors.tags.message}</p>}
+        {errors.tags && (
+          <p className={styles.error}>
+            {errors.tags.message}
+          </p>
+        )}
       </div>
       <div className={styles.field}>
         <textarea
@@ -91,10 +113,14 @@ export default function CreateNoteForm({ onSubmit }: Props) {
           />
           Hidden
         </label>
-        <button className={styles.submitBtn} type="submit" disabled={!isValid}>
+        <button
+          className={styles.submitBtn}
+          type="submit"
+          disabled={!isValid}
+        >
           Add Note
         </button>
       </div>
     </form>
-  );
+  )
 }

@@ -1,14 +1,19 @@
-import type { Note } from "./types";
-import styles from "./NoteCard.module.css";
+import type { Note } from "../types"
+import styles from "./NoteCard.module.css"
 
 interface Props {
-  note: Note;
-  onDelete: (id: string) => void;
+  note: Note
+  onDelete: (id: string) => void
 }
 
-export default function NoteCard({ note, onDelete }: Props) {
+export default function NoteCard({
+  note,
+  onDelete,
+}: Props) {
   return (
-    <li className={`${styles.container} ${styles.noMargin}`}>
+    <li
+      className={`${styles.container} ${styles.noMargin}`}
+    >
       <div className={styles.header}>
         <h2 className={styles.title}>{note.title}</h2>
         <span
@@ -44,5 +49,5 @@ export default function NoteCard({ note, onDelete }: Props) {
         </button>
       </div>
     </li>
-  );
+  )
 }

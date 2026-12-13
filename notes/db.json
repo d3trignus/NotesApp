@@ -1,28 +1,104 @@
 {
+  "users": [
+    {
+      "id": "xx1",
+      "email": "admin@mail.com",
+      "password": "admin"
+    }
+  ],
   "notes": [
     {
-      "id": "1",
-      "title": "First Note ESHKERE",
-      "content": "This is the content of the first note.",
-      "createdAt": "2026-12-08T17:51:08.477Z",
+      "title": "First note",
+      "content": "First note content",
+      "createdAt": "2026-12-13T11:19:43.419Z",
       "hidden": false,
-      "tags": ["tag1", "tag2"]
+      "tags": [
+        "1",
+        "2",
+        "3"
+      ],
+      "id": "iuwPrHIAF7c",
+      "authorId": "xx1"
     },
     {
-      "id": "2",
-      "title": "Second Note",
-      "content": "This is the content of the second note.",
-      "createdAt": "2026-12-09T17:51:08.477Z",
+      "title": "Second note",
+      "content": "Second note content",
+      "createdAt": "2026-12-13T11:19:55.949Z",
       "hidden": false,
-      "tags": ["tag2", "tag3"]
+      "tags": [
+        "2",
+        "3",
+        "4"
+      ],
+      "id": "z-pZjGV3C1o",
+      "authorId": "xx1"
     },
     {
-      "id": "3",
-      "title": "Third Note",
-      "content": "This is the content of the third note.",
-      "createdAt": "2026-12-10T17:51:08.477Z",
+      "title": "Third note",
+      "content": "Third note content",
+      "createdAt": "2026-12-13T11:20:17.364Z",
+      "hidden": false,
+      "tags": [
+        "3",
+        "4",
+        "5"
+      ],
+      "id": "6Iqdfta1_J0",
+      "authorId": "xx1"
+    },
+    {
+      "title": "1",
+      "content": "1",
+      "createdAt": "2026-12-13T11:21:13.063Z",
+      "hidden": false,
+      "tags": [
+        "1",
+        "2",
+        "3"
+      ],
+      "id": "Opr4zN0DvKg",
+      "authorId": "xx2"
+    },
+    {
+      "title": "2",
+      "content": "2",
+      "createdAt": "2026-12-13T11:21:22.246Z",
+      "hidden": false,
+      "tags": [
+        "2",
+        "3",
+        "4"
+      ],
+      "id": "44Xfv52Z71Q",
+      "authorId": "xx2"
+    },
+    {
+      "title": "3",
+      "content": "3",
+      "createdAt": "2026-12-13T11:21:27.347Z",
+      "hidden": false,
+      "tags": [
+        "3",
+        "4",
+        "5"
+      ],
+      "id": "Z9b4xakoZCA",
+      "authorId": "xx2"
+    },
+    {
+      "title": "test author id",
+      "content": "test author id",
+      "createdAt": "2026-12-13T14:30:17.385Z",
       "hidden": true,
-      "tags": ["tag3", "tag4"]
+      "tags": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "authorId": "xx1",
+      "id": "gLLLhSb2RuY"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"
