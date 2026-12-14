@@ -9,8 +9,6 @@ interface Props {
     filter: string,
     fn: (params: URLSearchParams) => void
   ) => void
-  createdAtSort: CreatedAtSort
-  onCreatedAtSortChange: (sort: CreatedAtSort) => void
 }
 
 const searchInputClass =
@@ -21,12 +19,25 @@ export default function NoteFilterForm({
   selectedTags,
   onSelectedTagsChange,
   onFilterChange,
-  createdAtSort,
-  onCreatedAtSortChange,
 }: Props) {
   const [searchTitle, setSearchTitle] = useState("")
   const [searchContent, setSearchContent] = useState("")
   const [showHidden, setShowHidden] = useState(true)
+  const [createdAtSort, setCreatedAtSort] =
+    useState<CreatedAtSort>("newest")
+
+  const handleSortChange = (
+    e: React.ChangeEvent<HTMLSelectElement>
+  ) => {
+    const nextSort = e.target.value as CreatedAtSort
+    setCreatedAtSort(nextSort)
+    onFilterChange("createdAtSort", (params) => {
+      params.set(
+        "_sort",
+        nextSort === "newest" ? "-createdAt" : "createdAt"
+      )
+    })
+  }
 
   const toggleTag = (tag: string) => {
     const nextTags = selectedTags.includes(tag)
@@ -106,11 +117,7 @@ export default function NoteFilterForm({
         <select
           className="py-2.25 px-3 font-[inherit] text-[0.9rem] font-medium text-[#101828] bg-[#f9fafb] border border-[#d0d5dd] rounded-[10px] outline-none cursor-pointer transition-[border-color,box-shadow,background-color] duration-150 ease-in-out focus:bg-white focus:border-[#2563eb] focus:shadow-[0_0_0_3px_rgba(37,99,235,0.14)]"
           value={createdAtSort}
-          onChange={(e) =>
-            onCreatedAtSortChange(
-              e.target.value as CreatedAtSort
-            )
-          }
+          onChange={handleSortChange}
         >
           <option value="newest">Newest</option>
           <option value="oldest">Oldest</option>

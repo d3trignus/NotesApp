@@ -3,7 +3,6 @@ import type {
   Note,
   NoteDTO,
   NoteFilters,
-  CreatedAtSort,
 } from "../../types"
 import { useEffect, useState } from "react"
 import { mapNoteFromDTO } from "../../utils"
@@ -23,9 +22,10 @@ export default function NotesPage() {
     authorId: (params) => {
       params.set("authorId", user!.id)
     },
+    createdAtSort: (params) => {
+      params.set("_sort", "-createdAt")
+    },
   })
-  const [createdAtSort, setCreatedAtSort] =
-    useState<CreatedAtSort>("newest")
 
   const handleFilterChange = (
     filter: string,
@@ -74,19 +74,12 @@ export default function NotesPage() {
     })
   }
 
-  const visibleNotes = notes
-    .filter((note) => {
-      if (selectedTags.length === 0) return true
-      return selectedTags.every((tag) =>
-        note.tags.includes(tag)
-      )
-    })
-    .sort((a, b) => {
-      if (createdAtSort === "newest") {
-        return b.createdAt.getTime() - a.createdAt.getTime()
-      }
-      return a.createdAt.getTime() - b.createdAt.getTime()
-    })
+  const visibleNotes = notes.filter((note) => {
+    if (selectedTags.length === 0) return true
+    return selectedTags.every((tag) =>
+      note.tags.includes(tag)
+    )
+  })
 
   return (
     <div className="min-h-screen pt-9 px-5 pb-16 bg-linear-to-b from-slate-50 to-slate-100 font-[-apple-system,BlinkMacSystemFont,'Segoe_UI',Roboto,sans-serif]">
@@ -103,8 +96,6 @@ export default function NotesPage() {
           selectedTags={selectedTags}
           onSelectedTagsChange={setSelectedTags}
           onFilterChange={handleFilterChange}
-          createdAtSort={createdAtSort}
-          onCreatedAtSortChange={setCreatedAtSort}
         />
 
         {visibleNotes.length === 0 ? (
