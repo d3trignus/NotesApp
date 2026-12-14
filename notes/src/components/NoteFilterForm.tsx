@@ -3,8 +3,6 @@ import type { CreatedAtSort } from "../types"
 
 interface Props {
   availableTags: string[]
-  selectedTags: string[]
-  onSelectedTagsChange: (tags: string[]) => void
   onFilterChange: (
     filter: string,
     fn: (params: URLSearchParams) => void
@@ -16,8 +14,6 @@ const searchInputClass =
 
 export default function NoteFilterForm({
   availableTags,
-  selectedTags,
-  onSelectedTagsChange,
   onFilterChange,
 }: Props) {
   const [searchTitle, setSearchTitle] = useState("")
@@ -25,6 +21,35 @@ export default function NoteFilterForm({
   const [showHidden, setShowHidden] = useState(true)
   const [createdAtSort, setCreatedAtSort] =
     useState<CreatedAtSort>("newest")
+  const [selectedTags, setSelectedTags] = useState<
+    string[]
+  >([])
+
+  const handleTagToggle = (tag: string) => {
+    const nextTags = selectedTags.includes(tag)
+      ? selectedTags.filter((item) => item !== tag)
+      : [...selectedTags, tag]
+
+    setSelectedTags(nextTags)
+    onFilterChange("tagsFilter", (params) => {
+      if (nextTags.length > 0) {
+        const regexPattern = nextTags
+          .map(
+            (t) =>
+              `(?=.*${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`
+          )
+          .join("")
+        params.set("tags_like", regexPattern)
+      } else {
+        params.delete("tags_like")
+      }
+    })
+  }
+
+  const handleClearTags = () => {
+    setSelectedTags([])
+    onFilterChange("tagsFilter", () => {})
+  }
 
   const handleSortChange = (
     e: React.ChangeEvent<HTMLSelectElement>
@@ -32,22 +57,12 @@ export default function NoteFilterForm({
     const nextSort = e.target.value as CreatedAtSort
     setCreatedAtSort(nextSort)
     onFilterChange("createdAtSort", (params) => {
+      params.set("_sort", "createdAt")
       params.set(
-        "_sort",
-        nextSort === "newest" ? "-createdAt" : "createdAt"
+        "_order",
+        nextSort === "newest" ? "desc" : "asc"
       )
     })
-  }
-
-  const toggleTag = (tag: string) => {
-    const nextTags = selectedTags.includes(tag)
-      ? selectedTags.filter((item) => item !== tag)
-      : [...selectedTags, tag]
-    onSelectedTagsChange(nextTags)
-  }
-
-  const clearTags = () => {
-    onSelectedTagsChange([])
   }
 
   const handleTitleSearchChange = (
@@ -57,9 +72,9 @@ export default function NoteFilterForm({
     onFilterChange("searchTitle", (params) => {
       const value = e.target.value.trim()
       if (value) {
-        params.set("title:contains", value)
+        params.set("title_like", value)
       } else {
-        params.delete("title:contains")
+        params.delete("title_like")
       }
     })
   }
@@ -71,9 +86,9 @@ export default function NoteFilterForm({
     onFilterChange("searchContent", (params) => {
       const value = e.target.value.trim()
       if (value) {
-        params.set("content:contains", value)
+        params.set("content_like", value)
       } else {
-        params.delete("content:contains")
+        params.delete("content_like")
       }
     })
   }
@@ -147,7 +162,7 @@ export default function NoteFilterForm({
                     ? "text-white bg-[#2563eb] border-[#2563eb] hover:bg-[#1d4ed8] hover:border-[#1d4ed8] hover:text-white"
                     : "text-[#344054] bg-[#f9fafb] border-[#d0d5dd] hover:border-[#93c5fd] hover:bg-[#eff6ff] hover:text-[#1d4ed8]"
                 }`}
-                onClick={() => toggleTag(tag)}
+                onClick={() => handleTagToggle(tag)}
               >
                 #{tag}
               </button>
@@ -158,7 +173,7 @@ export default function NoteFilterForm({
             <button
               type="button"
               className="py-1.25 px-2.5 font-[inherit] text-[0.8rem] font-semibold text-[#667085] bg-transparent border-none rounded-lg cursor-pointer underline transition-[color,background-color] duration-150 ease-in-out hover:text-[#101828] hover:bg-[#f2f4f7]"
-              onClick={clearTags}
+              onClick={handleClearTags}
             >
               Clear tags
             </button>
