@@ -13,11 +13,17 @@ export default function NoteLayout() {
   const [error, setError] = useState<Error | null>(null)
 
   useEffect(() => {
+    const controller = new AbortController()
+
     const fetchNote = async () => {
       try {
         const response = await fetch(
-          `http://localhost:3000/notes/${noteId}`
+          `http://localhost:3000/notes/${noteId}`,
+          { signal: controller.signal }
         )
+        if (response.status === 404) {
+          throw new Error("Note not found")
+        }
         if (!response.ok) {
           throw new Error(
             "Failed to load note. Try again later"
@@ -30,7 +36,10 @@ export default function NoteLayout() {
         }
 
         setNote(mapNoteFromDTO(dto))
-      } catch (err) {
+      } catch (err: any) {
+        if (err?.name === "AbortError") {
+          return
+        }
         setError(
           err instanceof Error
             ? err
@@ -39,11 +48,15 @@ export default function NoteLayout() {
               )
         )
       } finally {
-        setIsLoading(false)
+        if (!controller.signal.aborted) setIsLoading(false)
       }
     }
 
     fetchNote()
+
+    return () => {
+      controller.abort()
+    }
   }, [noteId, user?.id])
 
   if (error) {
