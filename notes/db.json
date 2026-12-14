@@ -9,6 +9,11 @@
       "email": "pavelfilionchyk@gmail.com",
       "password": "123qwerty",
       "id": "rcnI4GNnmd4"
+    },
+    {
+      "email": "testuser@mail.com",
+      "password": "test",
+      "id": "nG5EXLV"
     }
   ],
   "notes": [
@@ -165,6 +170,17 @@
       ],
       "authorId": "xx1",
       "id": "YztqfDZjU4Q"
+    },
+    {
+      "title": "frist note",
+      "content": "first note",
+      "createdAt": "2026-12-14T22:07:12.774Z",
+      "hidden": false,
+      "tags": [
+        "test"
+      ],
+      "authorId": "nG5EXLV",
+      "id": "eHANDo6"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"

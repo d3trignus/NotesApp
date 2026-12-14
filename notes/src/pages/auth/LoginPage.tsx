@@ -1,5 +1,10 @@
-import { useForm } from "react-hook-form"
+import { useMutation } from "@tanstack/react-query"
+import {
+  useForm,
+  type SubmitHandler,
+} from "react-hook-form"
 import { Link, useNavigate } from "react-router"
+import { loginUser } from "../../api"
 import { useAuthContext } from "../../hooks/useAuthContext"
 
 type LoginFormValues = {
@@ -14,45 +19,23 @@ export default function LoginPage() {
   const {
     register,
     handleSubmit,
-    setError,
     formState: { errors, isValid },
   } = useForm<LoginFormValues>({
     mode: "onChange",
   })
 
-  const handleLogin = async (data: LoginFormValues) => {
-    const params = new URLSearchParams()
-    params.set("email", data.email.trim())
-    params.set("password", data.password)
-    console.log(data)
+  const loginMutation = useMutation({
+    mutationFn: loginUser,
+    onSuccess: (user) => {
+      setUser(user)
+      navigate("/notes")
+    },
+  })
 
-    try {
-      const response = await fetch(
-        `http://localhost:3000/users?${params.toString()}`
-      )
-
-      if (!response.ok) {
-        throw new Error(`HTTP error: ${response.status}`)
-      }
-
-      const tempUser = await response.json()
-      const user = tempUser[0]
-
-      if (user) {
-        setUser(user)
-        navigate("/notes")
-      } else {
-        setError("root", {
-          type: "manual",
-          message: "Invalid email or password",
-        })
-      }
-    } catch {
-      setError("root", {
-        type: "server",
-        message: "Server error. Please try again later.",
-      })
-    }
+  const handleLogin: SubmitHandler<LoginFormValues> = (
+    data
+  ) => {
+    loginMutation.mutate(data)
   }
 
   return (
@@ -73,6 +56,9 @@ export default function LoginPage() {
               placeholder="Email"
               {...register("email", {
                 required: "Email is required",
+                validate: (value) =>
+                  value.trim().length > 0 ||
+                  "Email is required",
               })}
             />
             {errors.email && (
@@ -98,23 +84,25 @@ export default function LoginPage() {
             )}
           </div>
 
-          {errors.root && (
+          {loginMutation.error && (
             <p className="m-0 text-xs text-red-600">
-              {errors.root.message}
+              {loginMutation.error.message}
             </p>
           )}
 
           <button
             className="mt-1 px-4 py-2.5 text-sm font-medium text-white bg-blue-600 border-none rounded-lg cursor-pointer transition-[background-color,opacity] duration-150 ease-in-out hover:not-disabled:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
             type="submit"
-            disabled={!isValid}
+            disabled={!isValid || loginMutation.isPending}
           >
-            Login
+            {loginMutation.isPending
+              ? "Logging in..."
+              : "Login"}
           </button>
         </form>
 
         <p className="m-0 text-sm text-slate-600 text-center">
-          Don't have an account?{" "}
+          Don&apos;t have an account?{" "}
           <Link
             to="/register"
             className="font-medium text-blue-600 hover:text-blue-700 hover:underline transition-colors"

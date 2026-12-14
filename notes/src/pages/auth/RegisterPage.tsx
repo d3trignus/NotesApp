@@ -1,10 +1,11 @@
+import { useMutation } from "@tanstack/react-query"
 import {
   useForm,
   type SubmitHandler,
 } from "react-hook-form"
 import { Link, useNavigate } from "react-router"
+import { registerUser } from "../../api"
 import { useAuthContext } from "../../hooks/useAuthContext"
-import type { User } from "../../types"
 
 type RegisterFormValues = {
   email: string
@@ -25,58 +26,32 @@ export default function RegisterPage() {
     mode: "onChange",
   })
 
-  const handleRegister: SubmitHandler<
-    RegisterFormValues
-  > = async (data) => {
-    const newUser: Omit<User, "id"> = {
-      email: data.email.trim(),
-      password: data.password.trim(),
-    }
-
-    try {
-      const checkResponseEmailParam = new URLSearchParams()
-      checkResponseEmailParam.set(
-        "email",
-        data.email.trim()
-      )
-      const checkResponse = await fetch(
-        `http://localhost:3000/users?${checkResponseEmailParam.toString()}`
-      )
-      const existingUsers = await checkResponse.json()
-      if (existingUsers.length > 0) {
-        setError("email", {
-          type: "manual",
-          message: "User with this email already exists",
-        })
-        return
-      }
-
-      const createResponse = await fetch(
-        "http://localhost:3000/users",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(newUser),
-        }
-      )
-
-      if (!createResponse.ok) {
-        throw new Error(
-          `HTTP error: ${createResponse.status}`
-        )
-      }
-
-      const createdUser = await createResponse.json()
+  const registerMutation = useMutation({
+    mutationFn: registerUser,
+    onSuccess: (createdUser) => {
       setUser(createdUser)
       navigate("/notes")
-    } catch {
-      setError("root", {
-        type: "server",
-        message: "Server error. Please try again later",
-      })
-    }
+    },
+    onError: (err) => {
+      if (
+        err.message ===
+        "User with this email already exists"
+      ) {
+        setError("email", {
+          type: "manual",
+          message: err.message,
+        })
+      }
+    },
+  })
+
+  const handleRegister: SubmitHandler<
+    RegisterFormValues
+  > = (data) => {
+    registerMutation.mutate({
+      email: data.email,
+      password: data.password,
+    })
   }
 
   return (
@@ -129,7 +104,6 @@ export default function RegisterPage() {
                   "Password must be at least 4 symbols",
               })}
             />
-
             {errors.password && (
               <p className="m-0 text-xs text-red-600">
                 {errors.password.message}
@@ -143,12 +117,10 @@ export default function RegisterPage() {
               type="password"
               placeholder="Confirm password"
               {...register("confirmPassword", {
-                validate: (value, formValues) => {
-                  return (
-                    value.trim() === formValues.password ||
-                    "Passwords don't match"
-                  )
-                },
+                required: "Please confirm your password",
+                validate: (value, formValues) =>
+                  value === formValues.password ||
+                  "Passwords do not match",
               })}
             />
             {errors.confirmPassword && (
@@ -158,18 +130,24 @@ export default function RegisterPage() {
             )}
           </div>
 
-          {errors.root && (
-            <p className="m-0 text-xs text-red-600">
-              {errors.root.message}
-            </p>
-          )}
+          {registerMutation.error &&
+            registerMutation.error.message !==
+              "User with this email already exists" && (
+              <p className="m-0 text-xs text-red-600">
+                {registerMutation.error.message}
+              </p>
+            )}
 
           <button
             className="mt-1 px-4 py-2.5 text-sm font-medium text-white bg-blue-600 border-none rounded-lg cursor-pointer transition-[background-color,opacity] duration-150 ease-in-out hover:not-disabled:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
             type="submit"
-            disabled={!isValid}
+            disabled={
+              !isValid || registerMutation.isPending
+            }
           >
-            Create an account
+            {registerMutation.isPending
+              ? "Creating account..."
+              : "Register"}
           </button>
         </form>
 
