@@ -1,63 +1,51 @@
-import { useEffect, useState } from "react"
 import { Outlet, useParams } from "react-router"
 import { useAuthContext } from "../hooks/useAuthContext"
 import type { Note, NoteDTO } from "../types"
 import { mapNoteFromDTO } from "../utils"
+import { useQuery } from "@tanstack/react-query"
 
 export default function NoteLayout() {
   const { id: noteId } = useParams<{ id: string }>()
   const { user } = useAuthContext()
 
-  const [note, setNote] = useState<Note | null>(null)
-  const [isLoading, setIsLoading] = useState(true)
-  const [error, setError] = useState<Error | null>(null)
+  const {
+    isLoading,
+    error,
+    data: note,
+  } = useQuery<Note>({
+    queryKey: ["note", noteId, user!.id],
+    queryFn: async ({ signal }) => {
+      const response = await fetch(
+        `http://localhost:3000/notes/${noteId}`,
+        { signal }
+      )
 
-  useEffect(() => {
-    const controller = new AbortController()
-
-    const fetchNote = async () => {
-      try {
-        const response = await fetch(
-          `http://localhost:3000/notes/${noteId}`,
-          { signal: controller.signal }
-        )
-        if (response.status === 404) {
-          throw new Error("Note not found")
-        }
-        if (!response.ok) {
-          throw new Error(
-            "Failed to load note. Try again later"
-          )
-        }
-
-        const dto: NoteDTO = await response.json()
-        if (String(dto.authorId) !== String(user?.id)) {
-          throw new Error("Note not found")
-        }
-
-        setNote(mapNoteFromDTO(dto))
-      } catch (err: any) {
-        if (err?.name === "AbortError") {
-          return
-        }
-        setError(
-          err instanceof Error
-            ? err
-            : new Error(
-                "Failed to load note. Try again later"
-              )
-        )
-      } finally {
-        if (!controller.signal.aborted) setIsLoading(false)
+      if (response.status === 404) {
+        throw new Error("Note not found")
       }
-    }
 
-    fetchNote()
+      if (!response.ok) {
+        throw new Error(
+          "Failed to load note. Try again later"
+        )
+      }
 
-    return () => {
-      controller.abort()
-    }
-  }, [noteId, user?.id])
+      const dto: NoteDTO = await response.json()
+
+      if (String(dto.authorId) !== String(user!.id)) {
+        throw new Error("Note not found")
+      }
+
+      return mapNoteFromDTO(dto)
+    },
+    staleTime: 1000 * 60 * 5,
+    retry: (failureCount, err) => {
+      if (err.message === "Note not found") {
+        return false
+      }
+      return failureCount <= 3
+    },
+  })
 
   if (error) {
     throw error
