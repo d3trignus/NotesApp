@@ -19,7 +19,9 @@ export default function NoteLayout() {
           `http://localhost:3000/notes/${noteId}`
         )
         if (!response.ok) {
-          throw new Error("Note not found")
+          throw new Error(
+            "Failed to load note. Try again later"
+          )
         }
 
         const dto: NoteDTO = await response.json()
@@ -32,7 +34,9 @@ export default function NoteLayout() {
         setError(
           err instanceof Error
             ? err
-            : new Error("Note not found")
+            : new Error(
+                "Failed to load note. Try again later"
+              )
         )
       } finally {
         setIsLoading(false)
