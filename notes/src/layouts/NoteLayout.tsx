@@ -1,8 +1,8 @@
 import { Outlet, useParams } from "react-router"
 import { useAuthContext } from "../hooks/useAuthContext"
-import type { Note, NoteDTO } from "../types"
-import { mapNoteFromDTO } from "../utils"
+import type { Note } from "../types"
 import { useQuery } from "@tanstack/react-query"
+import { fetchNote } from "../api"
 
 export default function NoteLayout() {
   const { id: noteId } = useParams<{ id: string }>()
@@ -14,33 +14,11 @@ export default function NoteLayout() {
     data: note,
   } = useQuery<Note>({
     queryKey: ["note", noteId, user!.id],
-    queryFn: async ({ signal }) => {
-      const response = await fetch(
-        `http://localhost:3000/notes/${noteId}`,
-        { signal }
-      )
-
-      if (response.status === 404) {
-        throw new Error("Note not found")
-      }
-
-      if (!response.ok) {
-        throw new Error(
-          "Failed to load note. Try again later"
-        )
-      }
-
-      const dto: NoteDTO = await response.json()
-
-      if (String(dto.authorId) !== String(user!.id)) {
-        throw new Error("Note not found")
-      }
-
-      return mapNoteFromDTO(dto)
-    },
+    queryFn: ({ signal }) =>
+      fetchNote({ signal, noteId, user }),
     staleTime: 1000 * 60 * 5,
     retry: (failureCount, err) => {
-      if (err.message === "Note not found") {
+      if (err.message === "404 Not Found") {
         return false
       }
       return failureCount <= 3

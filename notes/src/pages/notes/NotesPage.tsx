@@ -1,20 +1,19 @@
 import NoteCard from "../../components/NoteCard"
-import type {
-  Note,
-  NoteDTO,
-  NoteFilters,
-} from "../../types"
-import { useEffect, useState } from "react"
-import { mapNoteFromDTO } from "../../utils"
+import type { Note, NoteFilters } from "../../types"
+import { useState } from "react"
 import NoteFilterForm from "../../components/NoteFilterForm"
 import { useAuthContext } from "../../hooks/useAuthContext"
 import { Link } from "react-router"
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query"
+import { fetchNotes, deleteNote } from "../../api"
 
 export default function NotesPage() {
+  const queryClient = useQueryClient()
   const { user } = useAuthContext()
-  const [notes, setNotes] = useState<Note[]>([])
-  const [allTags, setAllTags] = useState<string[]>([])
-
   const [filters, setFilters] = useState<NoteFilters>({
     showHidden: () => {},
     authorId: (params) => {
@@ -27,35 +26,35 @@ export default function NotesPage() {
     tagsFilter: () => {},
   })
 
-  useEffect(() => {
-    const fetchNotes = async () => {
-      const params = new URLSearchParams()
-      Object.values(filters).forEach((fn) => fn(params))
+  const params = new URLSearchParams()
+  Object.values(filters).forEach((fn) => fn(params))
+  const queryString = params.toString()
 
-      const query = params.toString()
-        ? `?${params.toString()}`
-        : ""
+  const {
+    isLoading,
+    error,
+    data: notes = [],
+  } = useQuery<Note[]>({
+    queryKey: ["notes", user!.id, queryString],
+    queryFn: ({ signal }) =>
+      fetchNotes({ signal, filters }),
+    staleTime: 1000 * 60 * 5,
+  })
 
-      const response = await fetch(
-        `http://localhost:3000/notes${query}`
-      )
-      const data: NoteDTO[] = await response.json()
-      const mappedNotes = data.map(mapNoteFromDTO)
+  const allTags = Array.from(
+    new Set(notes.flatMap((note) => note.tags))
+  ).sort((a, b) => a.localeCompare(b))
 
-      setNotes(mappedNotes)
-      setAllTags((prevTags) => {
-        const merged = new Set([
-          ...prevTags,
-          ...mappedNotes.flatMap((note) => note.tags),
-        ])
-        return Array.from(merged).sort((a, b) =>
-          a.localeCompare(b)
-        )
-      })
-    }
+  const deleteMutation = useMutation({
+    mutationFn: deleteNote,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["notes"] })
+    },
+  })
 
-    fetchNotes()
-  }, [filters])
+  const handleDelete = (id: string) => {
+    deleteMutation.mutate(id)
+  }
 
   const handleFilterChange = (
     filter: string,
@@ -64,15 +63,7 @@ export default function NotesPage() {
     setFilters((prev) => ({ ...prev, [filter]: fn }))
   }
 
-  const handleDelete = (id: string) => {
-    fetch(`http://localhost:3000/notes/${id}`, {
-      method: "DELETE",
-    }).then(() => {
-      setNotes((prev) =>
-        prev.filter((note) => note.id !== id)
-      )
-    })
-  }
+  if (error) throw error
 
   return (
     <div className="min-h-screen pt-9 px-5 pb-16 bg-linear-to-b from-slate-50 to-slate-100 font-[-apple-system,BlinkMacSystemFont,'Segoe_UI',Roboto,sans-serif]">
@@ -89,7 +80,11 @@ export default function NotesPage() {
           onFilterChange={handleFilterChange}
         />
 
-        {notes.length === 0 ? (
+        {isLoading ? (
+          <p className="text-center text-slate-600 py-8">
+            Loading notes...
+          </p>
+        ) : notes.length === 0 ? (
           <p className="flex flex-col items-center justify-center text-center w-full box-border py-12 px-5 my-5 text-gray-500 text-base bg-gray-50 border border-dashed border-gray-300 rounded-lg">
             No notes found
           </p>
