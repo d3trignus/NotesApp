@@ -9,7 +9,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query"
-import { fetchNotes, deleteNote } from "../../api"
+import { fetchNotes, deleteNote } from "../../api/notesApi"
 
 export default function NotesPage() {
   const queryClient = useQueryClient()
@@ -37,7 +37,7 @@ export default function NotesPage() {
   } = useQuery<Note[]>({
     queryKey: ["notes", user!.id, queryString],
     queryFn: ({ signal }) =>
-      fetchNotes({ signal, filters }),
+      fetchNotes({ signal, queryString }),
     staleTime: 1000 * 60 * 5,
   })
 

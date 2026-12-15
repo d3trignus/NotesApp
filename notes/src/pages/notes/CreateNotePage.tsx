@@ -1,10 +1,14 @@
-import type { Note } from "../../types"
 import {
   useForm,
   type SubmitHandler,
 } from "react-hook-form"
 import { useAuthContext } from "../../hooks/useAuthContext"
 import { useNavigate } from "react-router"
+import {
+  useMutation,
+  useQueryClient,
+} from "@tanstack/react-query"
+import { createNote } from "../../api/notesApi"
 
 type CreateNoteFormValues = {
   title: string
@@ -18,25 +22,34 @@ const inputBaseClass =
 
 export default function CreateNotePage() {
   const { user } = useAuthContext()
+  const navigate = useNavigate()
+  const queryClient = useQueryClient()
+
   const {
     register,
     handleSubmit,
-    reset,
     formState: { errors, isValid },
   } = useForm<CreateNoteFormValues>({
     mode: "onChange",
   })
 
-  const navigate = useNavigate()
+  const createMutation = useMutation({
+    mutationFn: createNote,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["notes"] })
+      navigate("/notes")
+    },
+  })
 
   const handleFormSubmit: SubmitHandler<
     CreateNoteFormValues
   > = async (data) => {
-    const newNote: Omit<Note, "id"> = {
+    createMutation.mutate({
       title: data.title.trim(),
       content: data.content.trim(),
       createdAt: new Date(),
       hidden: data.hidden,
+      authorId: user!.id,
       tags: Array.from(
         new Set(
           data.tags
@@ -45,30 +58,7 @@ export default function CreateNotePage() {
             .filter((tag) => !!tag)
         )
       ),
-      authorId: user!.id,
-    }
-
-    try {
-      const response = await fetch(
-        "http://localhost:3000/notes",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(newNote),
-        }
-      )
-
-      if (!response.ok) {
-        throw new Error(`HTTP error: ${response.status}`)
-      }
-
-      reset()
-      navigate("/notes")
-    } catch (error) {
-      console.error("Failed to create note:", error)
-    }
+    })
   }
 
   return (

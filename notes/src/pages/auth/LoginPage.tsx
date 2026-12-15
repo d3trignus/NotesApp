@@ -4,7 +4,7 @@ import {
   type SubmitHandler,
 } from "react-hook-form"
 import { Link, useNavigate } from "react-router"
-import { loginUser } from "../../api"
+import { loginUser } from "../../api/authApi"
 import { useAuthContext } from "../../hooks/useAuthContext"
 
 type LoginFormValues = {

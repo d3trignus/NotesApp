@@ -4,26 +4,30 @@ import {
   useOutletContext,
 } from "react-router"
 import type { Note } from "../../types"
+import {
+  useMutation,
+  useQueryClient,
+} from "@tanstack/react-query"
+import { deleteNote } from "../../api/notesApi"
 
 export default function NoteDetailsPage() {
   const note = useOutletContext<Note>()
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
+
+  const deleteMutation = useMutation({
+    mutationFn: deleteNote,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["notes"] })
+      queryClient.removeQueries({
+        queryKey: ["note", String(note.id)],
+      })
+      navigate("/notes")
+    },
+  })
 
   const handleDelete = async () => {
-    try {
-      const response = await fetch(
-        `http://localhost:3000/notes/${note.id}`,
-        {
-          method: "DELETE",
-        }
-      )
-      if (!response.ok) {
-        throw new Error("Failed to delete note")
-      }
-      navigate("/notes")
-    } catch (err) {
-      console.error(err)
-    }
+    deleteMutation.mutate(note.id)
   }
 
   return (
@@ -88,7 +92,9 @@ export default function NoteDetailsPage() {
               onClick={handleDelete}
               className="py-1.5 px-3 font-[inherit] text-[0.82rem] font-semibold text-[#b42318] bg-[#fef3f2] border border-[#fecdca] rounded-lg cursor-pointer transition-[background-color,border-color,color,transform] duration-150 ease-in-out hover:bg-[#fee4e2] hover:border-[#fda29b] hover:text-[#912018] active:scale-[0.98]"
             >
-              Delete
+              {deleteMutation.isPending
+                ? "Deleting..."
+                : "Delete"}
             </button>
           </div>
         </article>

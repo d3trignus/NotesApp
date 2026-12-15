@@ -2,7 +2,7 @@ import { Outlet, useParams } from "react-router"
 import { useAuthContext } from "../hooks/useAuthContext"
 import type { Note } from "../types"
 import { useQuery } from "@tanstack/react-query"
-import { fetchNote } from "../api"
+import { fetchNote } from "../api/notesApi"
 
 export default function NoteLayout() {
   const { id: noteId } = useParams<{ id: string }>()
@@ -13,9 +13,9 @@ export default function NoteLayout() {
     error,
     data: note,
   } = useQuery<Note>({
-    queryKey: ["note", noteId, user!.id],
+    queryKey: ["note", noteId, user],
     queryFn: ({ signal }) =>
-      fetchNote({ signal, noteId, user }),
+      fetchNote({ signal, noteId, user: user! }),
     staleTime: 1000 * 60 * 5,
     retry: (failureCount, err) => {
       if (err.message === "404 Not Found") {

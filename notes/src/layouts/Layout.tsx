@@ -1,8 +1,10 @@
 import { Link, Navigate, Outlet } from "react-router"
 import { useAuthContext } from "../hooks/useAuthContext"
+import { useQueryClient } from "@tanstack/react-query"
 
 export default function Layout() {
   const { user, setUser } = useAuthContext()
+  const queryClient = useQueryClient()
 
   if (!user) {
     return <Navigate to="/login" replace />
@@ -25,7 +27,10 @@ export default function Layout() {
             </span>
             <button
               type="button"
-              onClick={() => setUser(null)}
+              onClick={() => {
+                queryClient.clear()
+                setUser(null)
+              }}
               className="py-1.5 px-3 font-[inherit] text-[0.82rem] font-semibold text-[#b42318] bg-[#fef3f2] border border-[#fecdca] rounded-lg cursor-pointer transition-[background-color,border-color,color,transform] duration-150 ease-in-out hover:bg-[#fee4e2] hover:border-[#fda29b] hover:text-[#912018] active:scale-[0.98]"
             >
               Logout

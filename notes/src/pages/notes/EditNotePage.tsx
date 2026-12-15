@@ -8,6 +8,11 @@ import {
   useOutletContext,
 } from "react-router"
 import type { Note } from "../../types"
+import {
+  useMutation,
+  useQueryClient,
+} from "@tanstack/react-query"
+import { updateNote } from "../../api/notesApi"
 
 type EditNoteFormValues = {
   title: string
@@ -22,6 +27,7 @@ const inputBaseClass =
 export default function EditNotePage() {
   const note = useOutletContext<Note>()
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
 
   const {
     register,
@@ -37,10 +43,22 @@ export default function EditNotePage() {
     },
   })
 
+  const updateMutation = useMutation({
+    mutationFn: updateNote,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["notes"] })
+      queryClient.invalidateQueries({
+        queryKey: ["note", note.id],
+      })
+
+      navigate("/notes")
+    },
+  })
+
   const handleFormSubmit: SubmitHandler<
     EditNoteFormValues
   > = async (data) => {
-    const updatedNoteFields = {
+    const fields = {
       title: data.title.trim(),
       content: data.content.trim(),
       hidden: data.hidden,
@@ -54,26 +72,7 @@ export default function EditNotePage() {
       ),
     }
 
-    try {
-      const response = await fetch(
-        `http://localhost:3000/notes/${note.id}`,
-        {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(updatedNoteFields),
-        }
-      )
-
-      if (!response.ok) {
-        throw new Error(`HTTP error: ${response.status}`)
-      }
-
-      navigate("/notes")
-    } catch (error) {
-      console.error("Failed to update note:", error)
-    }
+    updateMutation.mutate({ noteId: note.id, fields })
   }
 
   return (
