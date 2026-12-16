@@ -45,13 +45,65 @@ export default function EditNotePage() {
 
   const updateMutation = useMutation({
     mutationFn: updateNote,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["notes"] })
-      queryClient.invalidateQueries({
-        queryKey: ["note", note.id],
+    onMutate: async ({ noteId, fields }) => {
+      const noteKey = ["note", String(noteId)]
+
+      await queryClient.cancelQueries({ queryKey: noteKey })
+      await queryClient.cancelQueries({
+        queryKey: ["notes"],
       })
 
+      const previousNote =
+        queryClient.getQueryData<Note>(noteKey)
+
+      const previousNotesQueries =
+        queryClient.getQueriesData<Note[]>({
+          queryKey: ["notes"],
+        })
+
+      if (previousNote) {
+        queryClient.setQueryData<Note>(noteKey, {
+          ...previousNote,
+          ...fields,
+        })
+      }
+
+      queryClient.setQueriesData<Note[]>(
+        {
+          queryKey: ["notes"],
+        },
+        (old) =>
+          old
+            ? old.map((item) =>
+                String(item.id) === String(noteId)
+                  ? { ...item, ...fields }
+                  : item
+              )
+            : []
+      )
+
       navigate("/notes")
+      return { previousNote, previousNotesQueries, noteKey }
+    },
+
+    onError: (_err, _variables, context) => {
+      if (context?.previousNote) {
+        queryClient.setQueryData(
+          context.noteKey,
+          context.previousNote
+        )
+      }
+      context?.previousNotesQueries.forEach(
+        ([queryKey, data]) => {
+          queryClient.setQueryData(queryKey, data)
+        }
+      )
+    },
+    onSettled: (_data, _err, { noteId }) => {
+      queryClient.invalidateQueries({ queryKey: ["notes"] })
+      queryClient.invalidateQueries({
+        queryKey: ["note", String(noteId)],
+      })
     },
   })
 

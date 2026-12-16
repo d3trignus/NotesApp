@@ -17,6 +17,44 @@ export default function NoteDetailsPage() {
 
   const deleteMutation = useMutation({
     mutationFn: deleteNote,
+    onMutate: async (deletedId) => {
+      await queryClient.cancelQueries({
+        queryKey: ["notes"],
+      })
+
+      const previousNotesQueries =
+        queryClient.getQueriesData<Note[]>({
+          queryKey: ["notes"],
+        })
+
+      queryClient.setQueriesData<Note[]>(
+        { queryKey: ["notes"] },
+        (old) =>
+          old
+            ? old.filter(
+                (item) =>
+                  String(item.id) !== String(deletedId)
+              )
+            : []
+      )
+
+      navigate("/notes")
+
+      return { previousNotesQueries }
+    },
+    onError: (_err, _deletedId, context) => {
+      context?.previousNotesQueries.forEach(
+        ([queryKey, data]) => {
+          queryClient.setQueryData(queryKey, data)
+        }
+      )
+    },
+    onSettled: (_data, _err, deletedId) => {
+      queryClient.removeQueries({
+        queryKey: ["note", String(deletedId)],
+      })
+      queryClient.invalidateQueries({ queryKey: ["notes"] })
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["notes"] })
       queryClient.removeQueries({

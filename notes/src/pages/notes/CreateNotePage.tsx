@@ -9,6 +9,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query"
 import { createNote } from "../../api/notesApi"
+import type { Note } from "../../types"
 
 type CreateNoteFormValues = {
   title: string
@@ -35,9 +36,45 @@ export default function CreateNotePage() {
 
   const createMutation = useMutation({
     mutationFn: createNote,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["notes"] })
+    onMutate: async (newNote) => {
+      await queryClient.cancelQueries({
+        queryKey: ["notes"],
+      })
+
+      const previousNotesQueries =
+        queryClient.getQueriesData<Note[]>({
+          queryKey: ["notes"],
+        })
+
+      const optimisticNote = {
+        ...newNote,
+        id: `temp-${Date.now()}`,
+      }
+
+      queryClient.setQueriesData<Note[]>(
+        {
+          queryKey: ["notes"],
+        },
+        (old) =>
+          old ? [optimisticNote, ...old] : [optimisticNote]
+      )
+
       navigate("/notes")
+
+      return { previousNotesQueries }
+    },
+    onError: (_err, _newNote, context) => {
+      context?.previousNotesQueries.forEach(
+        ([queryKey, data]) => {
+          queryClient.setQueryData(queryKey, data)
+        }
+      )
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["notes"] })
+      queryClient.invalidateQueries({
+        queryKey: ["notes-tags"],
+      })
     },
   })
 

@@ -18,32 +18,6 @@
   ],
   "notes": [
     {
-      "title": "First note",
-      "content": "First note content",
-      "createdAt": "2026-12-13T11:19:43.419Z",
-      "hidden": false,
-      "tags": [
-        "1",
-        "2",
-        "3"
-      ],
-      "id": "iuwPrHIAF7c",
-      "authorId": "xx1"
-    },
-    {
-      "title": "Second note",
-      "content": "Second note content",
-      "createdAt": "2026-12-13T11:19:55.949Z",
-      "hidden": false,
-      "tags": [
-        "2",
-        "3",
-        "4"
-      ],
-      "id": "z-pZjGV3C1o",
-      "authorId": "xx1"
-    },
-    {
       "title": "1",
       "content": "1",
       "createdAt": "2026-12-13T11:21:13.063Z",
@@ -83,21 +57,6 @@
       "authorId": "xx2"
     },
     {
-      "title": "test author id",
-      "content": "test author id",
-      "createdAt": "2026-12-13T14:30:17.385Z",
-      "hidden": true,
-      "tags": [
-        "1",
-        "2",
-        "3",
-        "4",
-        "5"
-      ],
-      "authorId": "xx1",
-      "id": "gLLLhSb2RuY"
-    },
-    {
       "title": "First Note for second account",
       "content": "Content of note",
       "createdAt": "2026-12-13T16:32:48.078Z",
@@ -127,7 +86,7 @@
       "id": "BIuBhIa9Pns"
     },
     {
-      "title": "testnewtagEDITED",
+      "title": "0testnewtagEDITED",
       "content": "import {\n  useForm,\n  type SubmitHandler,\n} from \"react-hook-form\"\nimport {\n  Link,\n  useNavigate,\n  useOutletContext,\n} from \"react-router\"\nimport type { Note } from \"../../types\"\nimport {\n  useMutation,\n  useQueryClient,\n} from \"@tanstack/react-query\"\nimport { updateNote } from \"../../api/notesApi\"\n\ntype EditNoteFormValues = {\n  title: string\n  content: string\n  hidden: boolean\n  tags: string\n}\n\nconst inputBaseClass =\n  \"w-full box-border px-3 py-2.5 font-[inherit] text-[0.95rem] text-[#101828] bg-[#f9fafb] border border-[#d0d5dd] rounded-[10px] outline-none transition-[border-color,box-shadow,background-color] duration-150 ease-in-out focus:bg-white focus:border-[#2563eb] focus:shadow-[0_0_0_3px_rgba(37,99,235,0.14)]\"\n\nexport default function EditNotePage() {\n  const note = useOutletContext<Note>()\n  const navigate = useNavigate()\n  const queryClient = useQueryClient()\n\n  const {\n    register,\n    handleSubmit,\n    formState: { errors, isValid },\n  } = useForm<EditNoteFormValues>({\n    mode: \"onChange\",\n    defaultValues: {\n      title: note.title,\n      content: note.content,\n      hidden: note.hidden,\n      tags: note.tags.join(\", \"),\n    },\n  })\n\n  const updateMutation = useMutation({\n    mutationFn: updateNote,\n    onSuccess: () => {\n      queryClient.invalidateQueries({ queryKey: [\"notes\"] })\n      queryClient.invalidateQueries({\n        queryKey: [\"note\", note.id],\n      })\n\n      navigate(\"/notes\")\n    },\n  })\n\n  const handleFormSubmit: SubmitHandler<\n    EditNoteFormValues\n  > = async (data) => {\n    const fields = {\n      title: data.title.trim(),\n      content: data.content.trim(),\n      hidden: data.hidden,\n      tags: Array.from(\n        new Set(\n          data.tags\n            .split(\",\")\n            .map((tag) => tag.trim())\n            .filter((tag) => !!tag)\n        )\n      ),\n    }\n\n    updateMutation.mutate({ noteId: note.id, fields })\n  }\n\n  return (\n    <div className=\"min-h-screen pt-9 px-5 pb-16 bg-linear-to-b from-slate-50 to-slate-100\">\n      <div className=\"max-w-190 mx-auto\">\n        <form\n          className=\"flex flex-col gap-3.5 p-5.5 bg-white border border-[#e4e7ec] rounded-2xl shadow-[0_4px_16px_rgba(16,24,40,0.05)]\"\n          onSubmit={handleSubmit(handleFormSubmit)}\n        >\n          <h1 className=\"m-0 text-lg font-semibold text-[#101828]\">\n            Edit Note\n          </h1>\n\n          <div className=\"flex flex-col gap-1.5\">\n            <input\n              className={inputBaseClass}\n              type=\"text\"\n              placeholder=\"Title\"\n              {...register(\"title\", {\n                validate: (value) =>\n                  value.trim().length > 0 ||\n                  \"Title is required\",\n              })}\n            />\n            {errors.title && (\n              <p className=\"m-0 text-[0.82rem] font-medium text-[#d92d20]\">\n                {errors.title.message}\n              </p>\n            )}\n          </div>\n\n          <div className=\"flex flex-col gap-1.5\">\n            <input\n              className={inputBaseClass}\n              type=\"text\"\n              placeholder=\"Tags (comma separated)\"\n              {...register(\"tags\", {\n                validate: (value) => {\n                  const parsed = value\n                    .split(\",\")\n                    .map((tag) => tag.trim())\n                    .filter((tag) => !!tag)\n\n                  if (parsed.length > 5) {\n                    return \"You can only add up to 5 tags\"\n                  }\n                  if (\n                    new Set(parsed).size !== parsed.length\n                  ) {\n                    return \"Tags must be unique\"\n                  }\n                  return true\n                },\n              })}\n            />\n            {errors.tags && (\n              <p className=\"m-0 text-[0.82rem] font-medium text-[#d92d20]\">\n                {errors.tags.message}\n              </p>\n            )}\n          </div>\n\n          <div className=\"flex flex-col gap-1.5\">\n            <textarea\n              className={`${inputBaseClass} min-h-24 resize-y leading-normal`}\n              placeholder=\"Content\"\n              {...register(\"content\")}\n            />\n          </div>\n\n          <div className=\"flex items-center justify-between gap-3 mt-0.5\">\n            <label className=\"inline-flex items-center gap-2 text-[0.9rem] font-medium text-[#344054] cursor-pointer select-none\">\n              <input\n                className=\"w-4 h-4 accent-[#2563eb] cursor-pointer\"\n                type=\"checkbox\"\n                {...register(\"hidden\")}\n              />\n              Hidden\n            </label>\n\n            <div className=\"flex items-center gap-2.5\">\n              <Link\n                to=\"/notes\"\n                className=\"px-4 py-2.5 text-[0.92rem] font-semibold text-[#344054] bg-[#f2f4f7] rounded-[10px] no-underline transition-colors hover:bg-[#e4e7ec]\"\n              >\n                Cancel\n              </Link>\n              <button\n                className=\"px-4.5 py-2.5 font-[inherit] text-[0.92rem] font-semibold text-white bg-[#2563eb] border-none rounded-[10px] cursor-pointer transition-[background-color,transform,opacity] duration-150 ease-in-out hover:not-disabled:bg-[#1d4ed8] active:not-disabled:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed\"\n                type=\"submit\"\n                disabled={!isValid}\n              >\n                Save Changes\n              </button>\n            </div>\n          </div>\n        </form>\n      </div>\n    </div>\n  )\n}",
       "createdAt": "2026-12-13T16:57:54.789Z",
       "hidden": false,
@@ -155,21 +114,6 @@
       ],
       "authorId": "rcnI4GNnmd4",
       "id": "VcrCht8JUUw"
-    },
-    {
-      "title": "test large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large note",
-      "content": "test large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large notetest large note",
-      "createdAt": "2026-12-13T21:16:23.559Z",
-      "hidden": false,
-      "tags": [
-        "1",
-        "2",
-        "3",
-        "4",
-        "5"
-      ],
-      "authorId": "xx1",
-      "id": "YztqfDZjU4Q"
     },
     {
       "title": "frist note",
@@ -206,6 +150,114 @@
         "test"
       ],
       "id": "bWGe5ej"
+    },
+    {
+      "title": "testcreate",
+      "content": "test",
+      "createdAt": "2026-12-16T08:44:17.139Z",
+      "hidden": false,
+      "authorId": "xx1",
+      "tags": [
+        "test",
+        "create",
+        "tanstack",
+        "queery"
+      ],
+      "id": "ob-3eyN"
+    },
+    {
+      "title": "note00",
+      "content": "eshkere",
+      "createdAt": "2026-12-16T08:52:34.483Z",
+      "hidden": true,
+      "authorId": "xx1",
+      "tags": [
+        "optimistic",
+        "test"
+      ],
+      "id": "1x2ibWC"
+    },
+    {
+      "title": "testnote",
+      "content": "tst",
+      "createdAt": "2026-12-16T08:53:09.451Z",
+      "hidden": false,
+      "authorId": "xx1",
+      "tags": [
+        "optimistic",
+        "test"
+      ],
+      "id": "U3Sy3Fw"
+    },
+    {
+      "title": "eshere",
+      "content": "eshekre",
+      "createdAt": "2026-12-16T08:55:20.166Z",
+      "hidden": false,
+      "authorId": "xx1",
+      "tags": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "id": "4qC2BHI"
+    },
+    {
+      "title": "test",
+      "content": "eshkre",
+      "createdAt": "2026-12-16T08:55:35.348Z",
+      "hidden": false,
+      "authorId": "xx1",
+      "tags": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "id": "lt6vctp"
+    },
+    {
+      "title": "newest",
+      "content": "",
+      "createdAt": "2026-12-16T08:55:58.714Z",
+      "hidden": false,
+      "authorId": "xx1",
+      "tags": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "id": "KaY9_bB"
+    },
+    {
+      "title": "newestnewest",
+      "content": "content",
+      "createdAt": "2026-12-16T08:57:25.113Z",
+      "hidden": true,
+      "authorId": "xx1",
+      "tags": [
+        "1",
+        "2",
+        "3"
+      ],
+      "id": "0z2a_eo"
+    },
+    {
+      "title": "testhidden",
+      "content": "",
+      "createdAt": "2026-12-16T08:57:46.180Z",
+      "hidden": false,
+      "authorId": "xx1",
+      "tags": [
+        "test",
+        "hidden"
+      ],
+      "id": "jxcWrQe"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"
